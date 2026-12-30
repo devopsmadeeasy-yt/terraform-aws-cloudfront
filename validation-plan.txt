@@ -1,0 +1,1 @@
+Run exact pinned Terraform and provider, initialize the pinned CloudFront module in an isolated HOME, validate, run two mock plan tests. No live AWS resources or cache/TLS verification.

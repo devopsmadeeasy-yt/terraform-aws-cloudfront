@@ -1,0 +1,681 @@
+{
+  "series": "AWS",
+  "episode": 18,
+  "title": "Amazon CloudFront",
+  "platform": "youtube",
+  "width": 1920,
+  "height": 1080,
+  "scenes": [
+    {
+      "duration": 3,
+      "type": "intro"
+    },
+    {
+      "type": "hook",
+      "duration": 13,
+      "headline": "Put CloudFront in front of ECS",
+      "narration": "Extend the existing ALB-backed ECS app. Understand how edge delivery, caching and HTTPS work before configuring a distribution.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Objective",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Viewer",
+            "detail": "HTTPS request"
+          },
+          {
+            "label": "CloudFront",
+            "detail": "Edge delivery"
+          },
+          {
+            "label": "ALB / ECS",
+            "detail": "Existing app"
+          }
+        ],
+        "links": [
+          "connects",
+          "origin"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "What is a content delivery network?",
+      "narration": "A CDN serves eligible content closer to viewers instead of making every request travel to the origin Region.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "CloudFront fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Without CDN",
+            "detail": "Every request reaches origin"
+          },
+          {
+            "label": "With CDN",
+            "detail": "Eligible responses served at edge"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Distribution, edge and origin",
+      "narration": "A distribution is the configuration. CloudFront selects edge delivery infrastructure; the origin supplies content when needed.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "CloudFront fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Viewer",
+            "detail": "Makes HTTP request"
+          },
+          {
+            "label": "Distribution",
+            "detail": "Edge and request rules"
+          },
+          {
+            "label": "Origin",
+            "detail": "Returns content"
+          }
+        ],
+        "links": [
+          "requests",
+          "fetches"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Connect to our existing architecture",
+      "narration": "CloudFront receives the viewer request, forwards origin requests to the ALB, and the ALB selects healthy ECS targets.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Request flow",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "CloudFront",
+            "detail": "Global entry point"
+          },
+          {
+            "label": "ALB",
+            "detail": "Listener / target group"
+          },
+          {
+            "label": "ECS tasks",
+            "detail": "Application response"
+          }
+        ],
+        "links": [
+          "HTTPS",
+          "routes"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Cache hit versus cache miss",
+      "narration": "A hit can return a stored response. A miss fetches the response from the origin before serving the viewer.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cache fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Cache hit",
+            "detail": "Edge returns cached object"
+          },
+          {
+            "label": "Cache miss",
+            "detail": "Edge requests the origin"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Cache keys identify objects",
+      "narration": "A cache key can include the path, selected headers, cookies or query parameters. Unnecessary key variation reduces reuse.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cache fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Request",
+            "detail": "Path and selected values"
+          },
+          {
+            "label": "Cache key",
+            "detail": "Object identity"
+          },
+          {
+            "label": "Cached response",
+            "detail": "Matching object"
+          }
+        ],
+        "links": [
+          "forms",
+          "looks up"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Behaviors select policies by path",
+      "narration": "The first matching ordered behavior wins. The default behavior catches all other requests and selects its origin.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cache behavior",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "/static/*",
+            "detail": "Public assets behavior"
+          },
+          {
+            "label": "Default (*)",
+            "detail": "Application behavior"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Keep dynamic data out of public caches",
+      "narration": "Use CachingDisabled for dynamic or personalized pages. Cache only public static assets designed to be shared.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cache behavior",
+      "notes": "The optimized policy has a positive minimum TTL. No private content.",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Application paths",
+            "detail": "CachingDisabled"
+          },
+          {
+            "label": "Versioned public assets",
+            "detail": "CachingOptimized"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "TTL and asset versioning",
+      "narration": "TTL controls how long an object may be reused. Versioned filenames help avoid stale content; invalidations remove cached paths.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cache behavior",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Versioned path",
+            "detail": "New filename for new content"
+          },
+          {
+            "label": "Invalidation",
+            "detail": "Evict a cached path"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Cache policy is not origin request policy",
+      "narration": "The cache policy controls cache keys and TTL. Origin request policy controls what extra viewer values reach the application.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Origin requests",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Cache policy",
+            "detail": "What varies the cached object"
+          },
+          {
+            "label": "Origin request policy",
+            "detail": "What is forwarded to origin"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Two separate TLS connections",
+      "narration": "Viewer HTTPS terminates at CloudFront. CloudFront opens a separate HTTPS connection to the ALB using its origin hostname.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "HTTPS",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Viewer",
+            "detail": "CloudFront hostname"
+          },
+          {
+            "label": "CloudFront",
+            "detail": "Viewer TLS ends here"
+          },
+          {
+            "label": "ALB",
+            "detail": "Origin-domain TLS"
+          }
+        ],
+        "links": [
+          "TLS",
+          "TLS"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Viewer hostname versus origin hostname",
+      "narration": "Use the default CloudFront domain for this lab. A custom viewer domain needs an ACM certificate in us-east-1; the ALB certificate belongs in its Region.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "HTTPS",
+      "notes": "Use distinct DNS names; never point the origin back to CloudFront.",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Viewer domain",
+            "detail": "CloudFront default or ACM"
+          },
+          {
+            "label": "Origin domain",
+            "detail": "ALB DNS alias and matching TLS"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "CloudFront does not hide an open ALB",
+      "narration": "An internet-facing ALB can still be reached directly. Restrict origin access before production; this example does not change the ALB.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Origin security",
+      "notes": "Use origin access controls suited to the architecture.",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Through CloudFront",
+            "detail": "Distribution rules applied"
+          },
+          {
+            "label": "Direct ALB access",
+            "detail": "Must be restricted separately"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Estimate delivery and origin costs",
+      "narration": "Estimate viewer requests, transfer, invalidations and existing ALB/ECS costs. Mock Terraform plans incur no AWS resource charges.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cost",
+      "notes": "Check current CloudFront pricing, plan and traffic assumptions.",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Mock plan",
+            "detail": "No live infrastructure"
+          },
+          {
+            "label": "Live distribution",
+            "detail": "Delivery + origin resources"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Reuse the ALB and ECS service",
+      "narration": "Use a dedicated dev ALB origin hostname with matching HTTPS certificate and healthy targets. Static assets must be public and versioned.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Prerequisites",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Origin DNS",
+            "detail": "Routes to dev ALB"
+          },
+          {
+            "label": "HTTPS listener",
+            "detail": "Matching certificate"
+          },
+          {
+            "label": "ECS targets",
+            "detail": "Healthy read-only app"
+          }
+        ],
+        "links": [
+          "resolves",
+          "routes"
+        ]
+      }
+    },
+    {
+      "type": "code",
+      "duration": 12,
+      "headline": "Pin Terraform and the AWS provider",
+      "narration": "",
+      "filename": "versions.tf",
+      "language": "hcl",
+      "code": "terraform {\n  required_version = \"= 1.17.3\"\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"6.75.0\"\n    }\n  }\n}",
+      "chapter": "Terraform setup",
+      "notes": "Exact isolated mock tooling; the CloudFront module is pinned separately.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 11,
+      "headline": "Supply the existing origin hostname",
+      "narration": "",
+      "filename": "variables.tf",
+      "language": "hcl",
+      "code": "variable \"region\" { type = string }\nvariable \"origin_name\" { type = string }",
+      "chapter": "Terraform setup",
+      "notes": "Region selects the AWS provider. Use the origin DNS name, not the viewer domain.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 10,
+      "headline": "Set the AWS provider Region",
+      "narration": "",
+      "filename": "provider.tf",
+      "language": "hcl",
+      "code": "provider \"aws\" {\n  region = var.region\n}",
+      "chapter": "Terraform setup",
+      "notes": "CloudFront is global; existing ALB is regional.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Define the complete ALB origin",
+      "narration": "",
+      "filename": "origin.tf",
+      "language": "hcl",
+      "code": "locals {\n  origin = { app = {\n      domain_name = var.origin_name\n      custom_origin_config = {\n        http_port              = 80\n        https_port             = 443\n        origin_protocol_policy = \"https-only\"\n        origin_ssl_protocols   = [\"TLSv1.2\"]\n      }\n  } }\n}",
+      "chapter": "Origin",
+      "notes": "Use HTTPS to the existing origin on port 443; require TLS 1.2.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 16,
+      "headline": "Select AWS-managed policy IDs",
+      "narration": "",
+      "filename": "policies.tf",
+      "language": "hcl",
+      "code": "locals {\n  no_cache = \"4135ea2d-6df8-44a3-9df3-4b5a84be39ad\"\n  public_cache = \"658327ea-f89d-4fab-a63d-7e88639e58f6\"\n  forward_request = \"b689b0a8-53d0-40ab-baf2-68738e2966ac\"\n}",
+      "chapter": "Cache policies",
+      "notes": "Disabled cache for dynamic requests; optimized cache for public assets; forward viewer values except Host.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Forward read-only application requests",
+      "narration": "",
+      "filename": "default.tf",
+      "language": "hcl",
+      "code": "locals {\n  app_behavior = {\n    target_origin_id         = \"app\"\n    viewer_protocol_policy   = \"redirect-to-https\"\n    allowed_methods          = [\"GET\", \"HEAD\", \"OPTIONS\"]\n    cached_methods           = [\"GET\", \"HEAD\"]\n    cache_policy_id          = local.no_cache\n    origin_request_policy_id = local.forward_request\n    use_forwarded_values     = false\n  }\n}",
+      "chapter": "Default behavior",
+      "notes": "No caching. Redirect viewer HTTP to HTTPS. Origin Host becomes the origin name.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Cache only public versioned assets",
+      "narration": "",
+      "filename": "static.tf",
+      "language": "hcl",
+      "code": "locals {\n  static_behavior = [{\n    path_pattern           = \"/static/*\"\n    target_origin_id       = \"app\"\n    viewer_protocol_policy = \"redirect-to-https\"\n    allowed_methods        = [\"GET\", \"HEAD\"]\n    cached_methods         = [\"GET\", \"HEAD\"]\n    cache_policy_id        = local.public_cache\n    use_forwarded_values   = false\n  }]\n}",
+      "chapter": "Static behavior",
+      "notes": "Ordered behavior matches /static/*. No cookies or query variations. Never use on private content.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Create the full module declaration",
+      "narration": "",
+      "filename": "main.tf",
+      "language": "hcl",
+      "code": "module \"cloudfront\" {\n  source  = \"terraform-aws-modules/cloudfront/aws\"\n  version = \"5.0.0\"\n\n  enabled                = true\n  origin                 = local.origin\n  default_cache_behavior = local.app_behavior\n  ordered_cache_behavior = local.static_behavior\n  viewer_certificate     = { cloudfront_default_certificate = true }\n  retain_on_delete       = false\n}",
+      "chapter": "Distribution",
+      "notes": "Pinned community module; origin and behavior locals stay in their own files. Default viewer certificate.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 12,
+      "headline": "Expose the distribution hostname",
+      "narration": "",
+      "filename": "outputs.tf",
+      "language": "hcl",
+      "code": "output \"distribution_hostname\" {\n  value = module.cloudfront.cloudfront_distribution_domain_name\n}",
+      "chapter": "Distribution",
+      "notes": "After an authorized deployment, use this hostname to test viewer access.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 13,
+      "headline": "Run exact credential-free mock plans",
+      "narration": "",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "terraform init -backend=false\nterraform validate\nterraform test",
+      "chapter": "Offline verification",
+      "notes": "Downloads pinned module and provider. No live apply.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 11,
+      "headline": "Expected configuration checks",
+      "narration": "",
+      "filename": "Expected output",
+      "language": "text",
+      "code": "Success! 2 passed, 0 failed.",
+      "chapter": "Offline verification",
+      "notes": "Tests check HTTPS, selected cache policies and a simulated hostname, not live delivery.",
+      "footer": ""
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "What to inspect in an authorized lab",
+      "narration": "Check deployment status, TLS and response headers for a public versioned asset. An edge hit is not proof of origin security.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Live verification",
+      "notes": "No live cache hit or TLS test is claimed.",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Distribution",
+            "detail": "Deployed"
+          },
+          {
+            "label": "Viewer HTTPS",
+            "detail": "Expected response"
+          },
+          {
+            "label": "Cache headers",
+            "detail": "Hit / miss evidence"
+          }
+        ],
+        "links": [
+          "test",
+          "inspect"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Retire only the new distribution",
+      "narration": "Remove a dedicated viewer alias if used, disable the distribution, wait for propagation and review its removal. Keep the shared ALB and ECS.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cleanup",
+      "notes": "Offline: discard the disposable local lab folder.",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Viewer DNS",
+            "detail": "Remove lab alias only"
+          },
+          {
+            "label": "Distribution",
+            "detail": "Disable then remove"
+          },
+          {
+            "label": "Billing",
+            "detail": "Check remaining costs"
+          }
+        ],
+        "links": [
+          "then",
+          "verify"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 13,
+      "headline": "One distribution, two cache behaviors",
+      "narration": "CloudFront handles viewer delivery; the ALB still routes to ECS. Disable app caching and use a separate public static behavior.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Recap",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "CloudFront",
+            "detail": "HTTPS and cache policy"
+          },
+          {
+            "label": "ALB",
+            "detail": "Origin routing"
+          },
+          {
+            "label": "ECS",
+            "detail": "Application"
+          }
+        ],
+        "links": [
+          "forwards",
+          "routes"
+        ]
+      }
+    },
+    {
+      "duration": 10,
+      "type": "outro"
+    }
+  ]
+}

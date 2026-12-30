@@ -1,0 +1,38 @@
+Offline configuration walkthrough; no AWS requests are made by the mock plans.
+The pinned community module is terraform-aws-modules/cloudfront/aws 5.0.0.
+Terraform init downloads the exact module and provider, then only mock plan tests run.
+An existing internet-facing development ALB is assumed: dedicated origin DNS name,
+HTTPS listener and certificate matching the origin name, routing that accepts that
+Host header, and healthy ECS targets. The sample uses the default CloudFront hostname
+and a read-only GET/HEAD/OPTIONS application. It does NOT create an ALB, ECS service,
+custom viewer domain, or DNS record. For a custom viewer domain, use an ACM certificate
+in us-east-1 and point a separate viewer DNS alias at CloudFront. Never point the
+origin DNS back at CloudFront.
+CachingDisabled is the default to avoid caching personalized responses.
+AllViewerExceptHostHeader forwards request values but CloudFront replaces the Host
+with the origin name; configure the origin to accept it. The /static/* path MUST
+serve only public, versioned, nonpersonalized assets independent of cookies/query.
+CachingOptimized has a positive minimum TTL even for private/no-cache directives.
+Do not attach it to authenticated or personalized endpoints.
+Direct origin access is not blocked by this example. Before production, restrict
+the ALB to CloudFront traffic and implement origin access controls/secret-header
+rotation or an appropriate VPC origin; verify direct access is blocked.
+Mock assertions verify configuration inputs and a simulated module hostname, not
+actual HTTPS, cache hits, edge propagation, routing, or security enforcement.
+For an independently authorized live dev environment, inspect distribution status,
+TLS and response headers for a public versioned asset; use the correct DNS names.
+Estimate CloudFront requests, viewer transfer, invalidations and existing ALB/ECS
+costs first; pricing depends on plan, usage and location.
+Remove the isolated local directory after mock tests. For separately authorized
+live work: remove viewer DNS aliases, disable and delete only the dedicated
+distribution after propagation; review the destroy plan, preserve shared ALB,
+ECS, DNS zone and certificates, and verify billing.
+References:
+https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html
+https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/restrict-access-to-load-balancer.html
+https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html
+https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-origin-request-policies.html
+https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html
+https://aws.amazon.com/cloudfront/pricing/
+https://registry.terraform.io/modules/terraform-aws-modules/cloudfront/aws/5.0.0
+https://developer.hashicorp.com/terraform/language/tests/mocking
